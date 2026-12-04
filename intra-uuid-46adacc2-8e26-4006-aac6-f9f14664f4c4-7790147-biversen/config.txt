@@ -1,0 +1,10 @@
+# This is the config file that will store all the config data for our program
+# These are essentially the settings that will determine how our program works!
+
+WIDTH=9
+HEIGHT=9
+ENTRY=-1,0
+EXIT=8,8
+OUTPUT_FILE=maze.txt
+PERFECT=True
+SEED=42
