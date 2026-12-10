@@ -6,8 +6,11 @@ from errors import (
     ConfigFileError
 )
 from config_parser import ConfigParser
+from element import Player
 from models import Parameters
+from session import GameSession
 import os
+import random
 import sys
 
 
@@ -25,7 +28,18 @@ class Pacman:
     @staticmethod
     def run() -> None:
         config_file: str = Pacman.get_file()
-        ConfigParser.load(config_file)
+        parameters: Parameters = ConfigParser.load(config_file)
+        player: Player = Player((0, 0), parameters.lives)
+        for level in range(len(parameters.level)):
+            if level != 0:
+                parameters.seed = random.randint(1, 100)  # First level with fixed seed, then randomly generated mazes
+
+            GameSession(level, parameters, player).run()
+
+            if player.lives == 0:
+                break
+
+        # ScoreTracker.enter_name()
 
 
 if __name__ == "__main__":
