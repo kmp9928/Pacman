@@ -1,25 +1,17 @@
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, model_validator, StrictInt
 from typing import List, Tuple, Self
-
-
-class Width(BaseModel):
-    width: int = Field(ge=9, le=100, strict=True)  # CHECK FOR MAX
-
-
-class Height(BaseModel):
-    height: int = Field(ge=7, le=100, strict=True)  # CHECK FOR MAX
 
 
 class Parameters(BaseModel):
     highscore_filename: str = Field(min_length=6, strict=True)
-    level: List[int] = Field(min_length=10, max_length=256, strict=True)
-    width_height: List[Tuple[Width, Height]] = Field(min_length=10, strict=True)
-    lives: int = Field(default=3, init=False)
+    level: List[StrictInt] = Field(min_length=10, max_length=256, strict=True)
+    width_height: List[Tuple[StrictInt, StrictInt]] = Field(min_length=10, strict=True)
+    lives: int = Field(ge=1, default=3, strict=True)
     pacgum: int = Field(ge=1, strict=True)
     points_per_pacgum: int = Field(ge=1, strict=True)  # 10
     points_per_super_pacgum: int = Field(ge=1, strict=True)  # 50
     points_per_ghost: int = Field(ge=1, strict=True)  # 200
-    seed: int = Field(ge=0, default=42)
+    seed: int = Field(ge=0, default=42, strict=True)
     level_max_time: int = Field(ge=90, le=120, strict=True)
 
     @model_validator(mode='after')
@@ -35,10 +27,11 @@ class Parameters(BaseModel):
         return self
 
     @model_validator(mode='after')
-    def check_pacgum_qty(self) -> Self:
-        for val in self.width_height:
-            if self.pacgum > (val[0].width * val[1].height) - 24:  # 20 from 42 + 4 super-pacgums in the corner
-                raise ValueError('Too many pacgum for maze size.')
+    def check_width_height(self) -> Self:
+        for width_height in self.width_height:
+            width, height = width_height
+            if width < 1 or width > 100 or height < 1 or height > 100:  # min as per mazegen, CHECK MAX
+                raise ValueError('width_height must be > 1 and < 100.')
         return self
 
     @model_validator(mode='after')
