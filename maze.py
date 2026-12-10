@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from itertools import product
 from mazegen import generate
 from typing import List, Tuple
 
@@ -16,19 +17,21 @@ class Cell:
 
 
 class Maze:
-    generator: generate
+    width: int
+    height: int
     maze_grid: Grid
 
     def __init__(
-            self, size: Tuple[int, int], seed: int, start: Coordinate
-    ) -> None:
-        self.generator = generate(size, seed, False, None, [start, (0, 0)])
-        self.maze_grid = self.generate_maze()
+            self, size: Tuple[int, int], seed: int) -> None:
+        self.width, self.height = size
+        self.maze_grid = self.generate_maze(
+            generate(size, seed, False, None, [(0, 0), (1, 1)])  # Preset start/end since they're not relevant
+        )
 
-    def generate_maze(self) -> Grid:
+    def generate_maze(self, generator: generate) -> Grid:
         result: Grid = []
-        self.generator.generate_maze(0)
-        for line in self.generator.grid:
+        generator.generate_maze(0)
+        for line in generator.grid:
             result.append([Maze.translate_cell(cell) for cell in line])
 
         return result
@@ -54,6 +57,26 @@ class Maze:
     def get_maze_grid(self) -> Grid:
         return self.maze_grid
 
+    def get_middle(self) -> Coordinate:
+        return (((self.width - 1) // 2, (self.height - 1) // 2))
+
+    def get_corners(self) -> List[Coordinate]:
+        return list(product((0, self.width - 1), (0, self.height - 1)))
+
     def get_cell_at(self, position: Tuple[int, int]) -> Cell:
-        x, y = position
-        return self.maze_grid[y][x]  # col, row
+        row, col = Maze.get_coordinate(position)
+
+        return self.maze_grid[row][col]
+
+    @staticmethod
+    def get_coordinate(position: Tuple[int, int]) -> Coordinate:
+        return (position[1], position[0])
+
+    def is_logo(self, coordinate: Coordinate) -> bool:
+        if (self.get_cell_at(coordinate).NORTH is False and
+            self.get_cell_at(coordinate).EAST is False and
+            self.get_cell_at(coordinate).SOUTH is False and
+            self.get_cell_at(coordinate).WEST is False):
+            return True
+
+        return False
