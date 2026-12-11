@@ -22,7 +22,7 @@ class GameSession:
             ),
             params.seed)
         self.corners = self.maze.get_corners()
-        self.player = player
+        self.player = self.init_player(player)
         self.ghosts = self.init_ghosts()
         self.pacgums = self.init_pacgums()
 
@@ -30,8 +30,10 @@ class GameSession:
         while True:
             break  # Add logic for every step (move ghosts to player, read key pressed, if possible move player, check outcome of movement (lives, points), loop)
 
-    def init_player(self) -> Player:
-        return self.player.change_coordinate(self.maze.get_middle())
+    def init_player(self, player: Player) -> Player:
+        player.change_coordinate(self.maze.get_middle())
+
+        return player
 
     def init_ghosts(self) -> List[Ghost]:  # mazegen min size for logo 14x14, corner can never be logo
         return [Ghost(corner) for corner in self.corners]
@@ -41,7 +43,7 @@ class GameSession:
             Pacgum(corner, self.params.points_per_super_pacgum, True)
             for corner in self.corners  # mazegen min size for logo 14x14, corner can never be logo 
         ]
-        available_cells: List[Coordinate] = self.get_empty_cells()
+        available_cells: List[Coordinate] = self.get_empty_cells()  # Tell player about this?!?!
 
         for n, coord in enumerate(available_cells):
             result.append(Pacgum(coord, self.params.points_per_pacgum, False))
@@ -52,12 +54,16 @@ class GameSession:
 
     def get_empty_cells(self) -> List[Coordinate]:  # randomly sorted list of available cells for pacgum
         result: List[Coordinate] = []
+        busy_cells: List[Coordinate] = self.corners + [self.maze.get_middle()]
 
         for row in range(self.maze.height):
             for col in range(self.maze.width):
                 coord = (col, row)
-                if coord not in self.corners and self.maze.is_logo(coord) is False:
+                if (
+                    coord not in busy_cells and
+                    not self.maze.is_logo(coord)
+                ):
                     result.append(coord)
 
-        random.shuffle(result)
+        random.shuffle(result)  # same from seed
         return result
