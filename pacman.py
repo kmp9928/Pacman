@@ -8,7 +8,7 @@ from errors import (
 from config_parser import ConfigParser
 from element import Player
 from models import Parameters
-from session import GameSession
+from level import GameLevel
 import os
 import random
 import sys
@@ -34,7 +34,7 @@ class Pacman:
             if level != 0:
                 parameters.seed = random.randint(1, 100)  # First level with fixed seed, then randomly generated mazes
 
-            GameSession(level, parameters, player).run()
+            GameLevel(level, parameters, player).run()
 
             if player.lives == 0:
                 break

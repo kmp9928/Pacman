@@ -1,11 +1,11 @@
 from dataclasses import dataclass
+from data_types import Coordinate
 from itertools import product
 from mazegen import generate
 from typing import List, Tuple
 
 
 type Grid = List[List[Cell]]
-type Coordinate = Tuple[int, int]
 
 
 @dataclass
