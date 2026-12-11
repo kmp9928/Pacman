@@ -17,14 +17,14 @@ class GameSession:
         self.params = params
         self.maze = Maze(
             (
-                self.params.width_maze.height[level][0],
-                self.params.width_maze.height[level][1]
+                self.params.width_height[level][0],
+                self.params.width_height[level][1]
             ),
             params.seed)
         self.corners = self.maze.get_corners()
         self.player = player
         self.ghosts = self.init_ghosts()
-        self.pacgums = self.init_pacgum()
+        self.pacgums = self.init_pacgums()
 
     def run(self) -> None:
         while True:
@@ -36,7 +36,7 @@ class GameSession:
     def init_ghosts(self) -> List[Ghost]:  # mazegen min size for logo 14x14, corner can never be logo
         return [Ghost(corner) for corner in self.corners]
 
-    def init_pacgum(self) -> List[Pacgum]:
+    def init_pacgums(self) -> List[Pacgum]:
         result: List[Pacgum] = [
             Pacgum(corner, self.params.points_per_super_pacgum, True)
             for corner in self.corners  # mazegen min size for logo 14x14, corner can never be logo 
@@ -44,7 +44,7 @@ class GameSession:
         available_cells: List[Coordinate] = self.get_empty_cells()
 
         for n, coord in enumerate(available_cells):
-            result.append(Pacgum(coord, self.params.points_per_pacgum))
+            result.append(Pacgum(coord, self.params.points_per_pacgum, False))
             if n == self.params.pacgum - 1:
                 break
 
@@ -53,10 +53,11 @@ class GameSession:
     def get_empty_cells(self) -> List[Coordinate]:  # randomly sorted list of available cells for pacgum
         result: List[Coordinate] = []
 
-        for row in self.maze.height:
-            for col in self.maze.width:
+        for row in range(self.maze.height):
+            for col in range(self.maze.width):
                 coord = (col, row)
-                if coord not in self.corners and not self.maze.is_logo(coord):
+                if coord not in self.corners and self.maze.is_logo(coord) is False:
                     result.append(coord)
 
-        return random.shuffle(result)
+        random.shuffle(result)
+        return result
