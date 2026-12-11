@@ -40,20 +40,16 @@ class GameLevel:
         return player
 
     def init_ghosts(self) -> List[Ghost]:  # mazegen min size for logo 14x14, corner can never be logo
-        return [
-            Ghost(corner, self.params.points_per_ghost)
-            for corner in self.corners
-        ]
+        return [Ghost(corner) for corner in self.corners]
 
     def init_pacgums(self) -> List[Pacgum]:
         result: List[Pacgum] = [
-            Pacgum(corner, self.params.points_per_super_pacgum, True)
-            for corner in self.corners  # mazegen min size for logo 14x14, corner can never be logo 
+            Pacgum(corner, True) for corner in self.corners  # mazegen min size for logo 14x14, corner can never be logo 
         ]
-        available_cells: List[Coordinate] = self.get_empty_cells()  # Tell player if pacgum < available_cells?!?!
+        available_cells: List[Coordinate] = self.get_empty_cells()  # Tell player if pacgum > available_cells?!?!
 
         for n, coord in enumerate(available_cells):
-            result.append(Pacgum(coord, self.params.points_per_pacgum, False))
+            result.append(Pacgum(coord, False))
             if n == self.params.pacgum - 1:
                 break
 
