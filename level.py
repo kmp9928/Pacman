@@ -1,17 +1,20 @@
-from element import Player, Ghost, Pacgum
+from data_types import Mode, Coordinate
+from element import Player, Ghost
 from models import Parameters
-from maze import Coordinate, Grid, Maze
+from maze import Maze
+from pacgum import Pacgum
 from typing import List
 import random
 
 
-class GameSession:
+class GameLevel:
     params: Parameters
-    maze: Grid
+    maze: Maze
     corners: List[Coordinate]
     player: Player
     ghosts: List[Ghost]
     pacgums: List[Pacgum]
+    mode: Mode
 
     def __init__(self, level: int, params: Parameters, player: Player):
         self.params = params
@@ -25,9 +28,10 @@ class GameSession:
         self.player = self.init_player(player)
         self.ghosts = self.init_ghosts()
         self.pacgums = self.init_pacgums()
+        self.mode = Mode.NORMAL
 
     def run(self) -> None:
-        while True:
+        while True:  # Add respawn logic
             break  # Add logic for every step (move ghosts to player, read key pressed, if possible move player, check outcome of movement (lives, points), loop)
 
     def init_player(self, player: Player) -> Player:
@@ -36,14 +40,17 @@ class GameSession:
         return player
 
     def init_ghosts(self) -> List[Ghost]:  # mazegen min size for logo 14x14, corner can never be logo
-        return [Ghost(corner) for corner in self.corners]
+        return [
+            Ghost(corner, self.params.points_per_ghost)
+            for corner in self.corners
+        ]
 
     def init_pacgums(self) -> List[Pacgum]:
         result: List[Pacgum] = [
             Pacgum(corner, self.params.points_per_super_pacgum, True)
             for corner in self.corners  # mazegen min size for logo 14x14, corner can never be logo 
         ]
-        available_cells: List[Coordinate] = self.get_empty_cells()  # Tell player about this?!?!
+        available_cells: List[Coordinate] = self.get_empty_cells()  # Tell player if pacgum < available_cells?!?!
 
         for n, coord in enumerate(available_cells):
             result.append(Pacgum(coord, self.params.points_per_pacgum, False))
@@ -65,5 +72,5 @@ class GameSession:
                 ):
                     result.append(coord)
 
-        random.shuffle(result)  # same from seed
+        random.shuffle(result)  # same from seed!
         return result
