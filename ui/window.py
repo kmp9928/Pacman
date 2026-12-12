@@ -5,15 +5,16 @@ to advance once per frame and then draws whatever state it exposes.
 """
 
 from enum import Enum, auto
-from typing import Dict, List, Optional, Protocol, Tuple
+from typing import List, Optional, Protocol, Tuple
 
 import pyglet
 from pyglet.graphics import Batch
-from pyglet.window import key
 
 from data_types import Coordinate
 from level import GameLevel
 from ui import theme
+from ui.controls import CHEAT_KEYS, DIRECTIONS, PAUSE_KEYS, Cheat
+from ui.fonts import load_fonts
 from ui.hud import Hud
 from ui.maze_view import MazeView
 from ui.screens import (
@@ -27,13 +28,6 @@ from ui.screens import (
 )
 
 FPS: float = 60.0
-
-DIRECTIONS: Dict[int, Coordinate] = {
-    key.UP: (0, -1), key.W: (0, -1),
-    key.DOWN: (0, 1), key.S: (0, 1),
-    key.LEFT: (-1, 0), key.A: (-1, 0),
-    key.RIGHT: (1, 0), key.D: (1, 0),
-}
 
 
 class GameStatus(Enum):
@@ -62,6 +56,9 @@ class GameSource(Protocol):
         """Advance the game by `dt` seconds with the wanted direction."""
         ...
 
+    def cheat(self, cheat: Cheat) -> None:
+        """Toggle or trigger a cheat."""
+
 
 class State(Enum):
     """Which screen is active."""
@@ -87,10 +84,12 @@ class GameWindow(pyglet.window.Window):  # type: ignore[misc, unused-ignore]
 
     def __init__(self, game: GameSource) -> None:
         """Open the window on the main menu."""
+        load_fonts()
         super().__init__(
             theme.WINDOW_WIDTH, theme.WINDOW_HEIGHT,
             caption="Pac-Man", resizable=True,
         )
+        self.set_minimum_size(theme.MIN_WIDTH, theme.MIN_HEIGHT)
         self.game = game
         red, green, blue, alpha = theme.BACKGROUND
         pyglet.gl.glClearColor(red / 255, green / 255, blue / 255, alpha / 255)
@@ -147,7 +146,9 @@ class GameWindow(pyglet.window.Window):  # type: ignore[misc, unused-ignore]
             )
         elif action is Action.INSTRUCTIONS:
             self.state = State.INFO
-            self.active = instructions_screen(self.width, self.height)
+            self.active = instructions_screen(
+                self.width, self.height, self.game.level.params
+            )
         elif action is Action.EXIT:
             self.close()
         elif action is Action.RESUME:
@@ -199,7 +200,9 @@ class GameWindow(pyglet.window.Window):  # type: ignore[misc, unused-ignore]
         if self.state is State.PLAYING:
             if symbol in DIRECTIONS:
                 self.direction = DIRECTIONS[symbol]
-            elif symbol in (key.P, key.ESCAPE):
+            elif symbol in CHEAT_KEYS:
+                self.game.cheat(CHEAT_KEYS[symbol])
+            elif symbol in PAUSE_KEYS:
                 self.state = State.PAUSED
                 self.active = pause_menu(self.width, self.height)
             return
@@ -221,10 +224,8 @@ class GameWindow(pyglet.window.Window):  # type: ignore[misc, unused-ignore]
         self.hud.resize(width, height)
         if self.maze_view is not None:
             self.build_view()
-        if self.state is State.MENU:
-            self.show_menu()
-        elif self.state is State.PAUSED:
-            self.active = pause_menu(width, height)
+        if self.active is not None:
+            self.active.resize(width, height)
 
 
 def run(game: GameSource) -> None:

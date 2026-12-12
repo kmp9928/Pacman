@@ -5,13 +5,14 @@ window only depends on the `GameSource` protocol, not on this class.
 """
 
 import random
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Set
 
 from data_types import Coordinate, Mode
 from element import Ghost, Player
 from level import GameLevel
 from maze import Maze
 from models import Parameters
+from ui.controls import Cheat
 from ui.window import GameStatus
 
 PLAYER_STEP: float = 0.14  # seconds per cell
@@ -48,11 +49,13 @@ class DemoGame:
     ghost_timer: float
     power_timer: float
     ghost_dirs: List[Coordinate]
+    cheats: Set[Cheat]
 
     def __init__(self, params: Parameters) -> None:
         """Keep the config; the game starts with `new_game`."""
         self.params = params
         self.first_seed = params.seed
+        self.cheats = set()
         self.new_game()
 
     def new_game(self) -> None:
@@ -61,6 +64,7 @@ class DemoGame:
         self.player = Player((0, 0), self.params.lives)
         self.score = 0
         self.lives = self.params.lives
+        self.cheats = set()
         self.load_level(0)
 
     def load_level(self, index: int) -> None:
@@ -83,11 +87,13 @@ class DemoGame:
         self.power_timer = max(0.0, self.power_timer - dt)
         self.level.mode = Mode.POWER if self.power_timer else Mode.NORMAL
         self.player_timer += dt
-        if self.player_timer >= PLAYER_STEP:
+        speed = 2 if Cheat.SPEED in self.cheats else 1
+        if self.player_timer >= PLAYER_STEP / speed:
             self.player_timer = 0.0
             self.move_player(direction)
         self.ghost_timer += dt
-        if self.ghost_timer >= GHOST_STEP:
+        frozen = Cheat.FREEZE_GHOSTS in self.cheats
+        if self.ghost_timer >= GHOST_STEP and not frozen:
             self.ghost_timer = 0.0
             for i, ghost in enumerate(self.level.ghosts):
                 self.move_ghost(i, ghost)
@@ -135,7 +141,18 @@ class DemoGame:
             if self.level.mode is Mode.POWER:
                 self.score += self.params.points_per_ghost
                 ghost.change_coordinate(self.level.corners[i])
-            else:
+            elif Cheat.INVINCIBLE not in self.cheats:
                 self.lives -= 1
                 self.player.change_coordinate(self.level.maze.get_middle())
                 return
+
+    def cheat(self, cheat: Cheat) -> None:
+        """Toggle on/off cheats, or apply one-shot ones."""
+        if cheat is Cheat.SKIP_LEVEL:
+            self.level.pacgums.clear()
+        elif cheat is Cheat.EXTRA_LIFE:
+            self.lives += 1
+        elif cheat in self.cheats:
+            self.cheats.remove(cheat)
+        else:
+            self.cheats.add(cheat)

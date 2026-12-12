@@ -2,22 +2,30 @@
 
 Screens only draw and translate key presses into an `Action`. Deciding
 what an action does (start a level, save a score...) is up to the window.
+Every screen creates its labels once and places them in `layout`, so a
+window resize only moves them (the typed name or menu choice is kept).
 """
 
 from enum import Enum, auto
-from typing import List, Optional, Sequence, Tuple
+from typing import List, Literal, NamedTuple, Optional, Sequence, Tuple
 
 from pyglet import shapes
 from pyglet.graphics import Batch, Group
 from pyglet.text import Label
 from pyglet.window import key
 
+from models import Parameters
 from ui import theme
+from ui.controls import cheat_help
 
 NAME_MAX_LENGTH: int = 10
 
 LAYER_BACK: Group = Group(order=20)
 LAYER_TEXT: Group = Group(order=21)
+
+CONFIRM_KEYS = (key.ENTER, key.RETURN, key.SPACE)
+UP_KEYS = (key.UP, key.W)
+DOWN_KEYS = (key.DOWN, key.S)
 
 
 class Action(Enum):
@@ -33,39 +41,41 @@ class Action(Enum):
     BACK = auto()
 
 
-CONFIRM_KEYS = (key.ENTER, key.RETURN, key.SPACE)
-UP_KEYS = (key.UP, key.W)
-DOWN_KEYS = (key.DOWN, key.S)
-
-
 class Screen:
     """A full-window (or overlay) view with its own batch."""
 
     batch: Batch
     width: int
     height: int
-    labels: List[Label]
 
     def __init__(self, width: int, height: int) -> None:
         """Create an empty screen of the given size."""
         self.batch = Batch()
         self.width = width
         self.height = height
-        self.labels = []
 
     def text(
-        self, text: str, y: float, size: float = 18,
-        color: theme.Color = theme.TEXT, bold: bool = False,
+        self, content: str, size: float, color: theme.Color = theme.TEXT,
+        anchor: Literal["left", "center", "right"] = "center",
     ) -> Label:
-        """Add a horizontally centered label at height `y`."""
-        label = Label(
-            text, x=self.width / 2, y=y, anchor_x="center",
+        """Create a label; its position is set later by `layout`."""
+        return Label(
+            content, anchor_x=anchor,
             anchor_y="center", font_name=theme.FONT_NAME, font_size=size,
-            weight="bold" if bold else "normal", color=color,
-            batch=self.batch, group=LAYER_TEXT,
+            color=color, batch=self.batch, group=LAYER_TEXT,
         )
-        self.labels.append(label)
-        return label
+
+    def place(self, label: Label, y: float, x: Optional[float] = None) -> None:
+        """Move a label; x defaults to the horizontal center."""
+        label.position = (self.width / 2 if x is None else x, y, 0)
+
+    def layout(self) -> None:
+        """Position every element for the current size."""
+
+    def resize(self, width: int, height: int) -> None:
+        """Adapt to a new window size."""
+        self.width, self.height = width, height
+        self.layout()
 
     def draw(self) -> None:
         """Draw the screen."""
@@ -83,7 +93,9 @@ class MenuScreen(Screen):
     """A title and a vertical list of choices moved with arrows/WS."""
 
     items: List[Tuple[str, Action]]
+    title: Label
     item_labels: List[Label]
+    hint: Label
     shade: Optional[shapes.Rectangle]
     selected: int
 
@@ -101,15 +113,21 @@ class MenuScreen(Screen):
             )
         self.items = items
         self.selected = 0
-        self.text(title, height * 0.72, size=40, color=theme.TEXT_ACCENT,
-                  bold=True)
-        self.item_labels = [
-            self.text(name, height * 0.5 - i * 48, size=22)
-            for i, (name, _) in enumerate(items)
-        ]
-        self.text("arrows / WS to move, ENTER to choose",
-                  height * 0.12, size=12, color=theme.TEXT_DIM)
+        self.title = self.text(title, 32, theme.TEXT_ACCENT)
+        self.item_labels = [self.text(name, 16) for name, _ in items]
+        self.hint = self.text("ARROWS/WS: MOVE   ENTER: CHOOSE", 9,
+                              theme.TEXT_DIM)
         self.highlight()
+        self.layout()
+
+    def layout(self) -> None:
+        """Title on top, items in the middle, hint at the bottom."""
+        if self.shade is not None:
+            self.shade.width, self.shade.height = self.width, self.height
+        self.place(self.title, self.height * 0.72)
+        for i, label in enumerate(self.item_labels):
+            self.place(label, self.height * 0.5 - i * 44)
+        self.place(self.hint, self.height * 0.1)
 
     def highlight(self) -> None:
         """Mark the selected item."""
@@ -134,18 +152,18 @@ class MenuScreen(Screen):
 def main_menu(width: int, height: int) -> MenuScreen:
     """Return the main menu."""
     return MenuScreen(width, height, "PAC-MAN", [
-        ("Start Game", Action.START),
-        ("View Highscores", Action.HIGHSCORES),
-        ("Instructions", Action.INSTRUCTIONS),
-        ("Exit", Action.EXIT),
+        ("START GAME", Action.START),
+        ("HIGHSCORES", Action.HIGHSCORES),
+        ("INSTRUCTIONS", Action.INSTRUCTIONS),
+        ("EXIT", Action.EXIT),
     ])
 
 
 def pause_menu(width: int, height: int) -> MenuScreen:
     """Return the pause menu, drawn over the frozen game."""
     return MenuScreen(width, height, "PAUSED", [
-        ("Resume", Action.RESUME),
-        ("Main Menu", Action.MAIN_MENU),
+        ("RESUME", Action.RESUME),
+        ("MAIN MENU", Action.MAIN_MENU),
     ], overlay=True)
 
 
@@ -153,6 +171,7 @@ class NameEntryScreen(Screen):
     """Game over / victory: show the score and type a name."""
 
     name: str
+    labels: List[Tuple[Label, float]]  # label, height ratio
     name_label: Label
 
     def __init__(
@@ -163,18 +182,27 @@ class NameEntryScreen(Screen):
         self.name = ""
         title = "YOU WIN!" if victory else "GAME OVER"
         color = theme.TEXT_ACCENT if victory else theme.GHOST_COLORS[0]
-        self.text(title, height * 0.75, size=40, color=color, bold=True)
+        self.labels = [(self.text(title, 32, color), 0.75)]
         if victory:
-            self.text("Congratulations, every level cleared!",
-                      height * 0.66, size=16)
-        self.text(f"FINAL SCORE  {score}", height * 0.56, size=24)
-        self.text("Enter your name:", height * 0.42, size=16)
-        self.name_label = self.text("", height * 0.34, size=26,
-                                    color=theme.TEXT_ACCENT, bold=True)
-        self.text(f"letters, digits, spaces - max {NAME_MAX_LENGTH}"
-                  " - ENTER to save", height * 0.12, size=12,
-                  color=theme.TEXT_DIM)
+            self.labels.append(
+                (self.text("EVERY LEVEL CLEARED!", 12), 0.66)
+            )
+        self.name_label = self.text("", 22, theme.TEXT_ACCENT)
+        self.labels += [
+            (self.text(f"FINAL SCORE {score}", 18), 0.56),
+            (self.text("ENTER YOUR NAME", 12), 0.42),
+            (self.name_label, 0.34),
+            (self.text(f"LETTERS, DIGITS, SPACES - MAX {NAME_MAX_LENGTH}",
+                       9, theme.TEXT_DIM), 0.14),
+            (self.text("ENTER: SAVE", 9, theme.TEXT_DIM), 0.09),
+        ]
         self.refresh()
+        self.layout()
+
+    def layout(self) -> None:
+        """Stack the labels at fixed fractions of the height."""
+        for label, ratio in self.labels:
+            self.place(label, self.height * ratio)
 
     def refresh(self) -> None:
         """Show the name with a cursor."""
@@ -198,21 +226,60 @@ class NameEntryScreen(Screen):
         return None
 
 
-class ListScreen(Screen):
-    """A title, some lines of text and "press ENTER to go back"."""
+class Row(NamedTuple):
+    """One line of an info screen: a heading, or a left/right pair."""
+
+    left: str
+    right: str = ""
+    heading: bool = False
+
+
+class InfoScreen(Screen):
+    """A title and rows in two columns, split at the center."""
+
+    title: Label
+    rows: List[Tuple[Label, Optional[Label]]]
+    hint: Label
 
     def __init__(
-        self, width: int, height: int, title: str, lines: Sequence[str]
+        self, width: int, height: int, title: str, rows: Sequence[Row]
     ) -> None:
         """Build a static screen."""
         super().__init__(width, height)
-        self.text(title, height * 0.85, size=32, color=theme.TEXT_ACCENT,
-                  bold=True)
-        step = min(40.0, height * 0.6 / max(1, len(lines)))
-        for i, line in enumerate(lines):
-            self.text(line, height * 0.72 - i * step, size=16)
-        self.text("ENTER / ESC to go back", height * 0.08, size=12,
-                  color=theme.TEXT_DIM)
+        self.title = self.text(title, 24, theme.TEXT_ACCENT)
+        self.rows = []
+        for row in rows:
+            if row.heading:
+                self.rows.append(
+                    (self.text(row.left, 11, theme.GHOST_COLORS[2]), None)
+                )
+            else:
+                self.rows.append((
+                    self.text(row.left, 10, theme.TEXT_ACCENT, "right"),
+                    self.text(row.right, 10, theme.TEXT, "left"),
+                ))
+        self.hint = self.text("ENTER/ESC: BACK", 9, theme.TEXT_DIM)
+        self.layout()
+
+    def layout(self) -> None:
+        """Spread the rows between the title and the hint."""
+        top = self.height - 60
+        self.place(self.title, top)
+        self.place(self.hint, 30)
+        first = top - 60
+        headings = sum(1 for _, right in self.rows if right is None)
+        units = len(self.rows) + 0.5 * max(0, headings - 1)
+        step = min(30.0, (first - 60) / max(1.0, units))
+        split = self.width * 0.4
+        y = first + step
+        for i, (left, right) in enumerate(self.rows):
+            gap = 1.5 if right is None and i > 0 else 1.0
+            y -= step * gap
+            if right is None:
+                self.place(left, y)
+            else:
+                self.place(left, y, split - 12)
+                self.place(right, y, split + 12)
 
     def on_key(self, symbol: int) -> Optional[Action]:
         """Any confirm key or escape goes back."""
@@ -223,22 +290,33 @@ class ListScreen(Screen):
 
 def highscores_screen(
     width: int, height: int, scores: Sequence[Tuple[str, int]]
-) -> ListScreen:
+) -> InfoScreen:
     """Return the top-10 table; `scores` must already be sorted."""
-    lines = [
-        f"{rank:>2}. {name:<{NAME_MAX_LENGTH}}  {points:>8}"
+    rows = [
+        Row(f"{rank}. {name.upper()}", str(points))
         for rank, (name, points) in enumerate(scores[:10], start=1)
-    ] or ["No highscores yet"]
-    return ListScreen(width, height, "HIGHSCORES", lines)
+    ] or [Row("NO HIGHSCORES YET", heading=True)]
+    return InfoScreen(width, height, "HIGHSCORES", rows)
 
 
-def instructions_screen(width: int, height: int) -> ListScreen:
-    """Return the controls and rules screen."""
-    return ListScreen(width, height, "INSTRUCTIONS", [
-        "Move: arrow keys or WASD",
-        "Pause: P or ESC",
-        "Eat every pacgum to clear the level",
-        "Super-pacgums make ghosts edible for a while",
-        "A ghost touching you costs a life",
-        "Clear all levels before time runs out",
-    ])
+def instructions_screen(
+    width: int, height: int, params: Parameters
+) -> InfoScreen:
+    """Return controls, rules (with the configured values) and cheats."""
+    rows = [
+        Row("CONTROLS", heading=True),
+        Row("ARROWS / WASD", "Move"),
+        Row("P / ESC", "Pause"),
+        Row("RULES", heading=True),
+        Row("PACGUM", f"+{params.points_per_pacgum} points"),
+        Row("SUPER-PACGUM", f"+{params.points_per_super_pacgum}"
+            ", ghosts turn blue"),
+        Row("BLUE GHOST", f"+{params.points_per_ghost} points"),
+        Row("GHOST", f"-1 life (you have {params.lives})"),
+        Row("LEVEL", f"eat every pacgum in {params.level_max_time}s"),
+        Row("GAME", f"clear all {len(params.level)} levels"),
+        Row("CHEATS", heading=True),
+        *(Row(name, text) for name, text in cheat_help()),
+        Row("SETTINGS: EDIT THE JSON CONFIG FILE", heading=True),
+    ]
+    return InfoScreen(width, height, "INSTRUCTIONS", rows)
