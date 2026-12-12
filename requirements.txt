@@ -1,4 +1,4 @@
 pydantic
-pygame
+pyglet
 flake8
 mypy

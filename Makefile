@@ -9,14 +9,17 @@ INCLUDE_FILES := \
 				config_parser.py \
 				errors.py \
 				models.py \
-				pacman.py
+				pacman.py \
+				view_demo.py \
+				ui
 
-.PHONY: help install run lint lint-strict clean debug build
+.PHONY: help install run view lint lint-strict clean debug build
 
 help:
 	@echo "Commands:"
-	@echo "make install			installs development dependencies: mypy, flake8, pydantic, pygame and pip(upgrade)"
+	@echo "make install			installs development dependencies: mypy, flake8, pydantic, pyglet and pip(upgrade)"
 	@echo "make run				runs pacman.py with a config file (default: config.json)"
+	@echo "make view			opens the window with the temporary demo logic"
 	@echo "make build			builds the mazegen wheel and installs it in $(VENV)"
 	@echo "make debug			runs the main script in pdb"
 	@echo "make lint			runs flake8 and mypy tests"
@@ -41,6 +44,9 @@ $(VENV):
 
 run: $(VENV)
 	@$(PYTHON) $(TO_RUN) $(CONFIG)
+
+view: $(VENV)
+	@$(PYTHON) view_demo.py $(CONFIG)
 
 
 build: $(VENV)
@@ -69,5 +75,5 @@ lint-strict:
 
 
 clean:
-	@rm -rf __pycache__ .mypy_cache $(DIST)
+	@rm -rf __pycache__ ui/__pycache__ .mypy_cache $(DIST)
 	@echo "Cleaned build artifacts and cache files"
