@@ -1,14 +1,16 @@
 """Colors, fonts and sizes shared by every view."""
 
-from typing import Tuple
+from typing import Optional, Tuple
 
 type Color = Tuple[int, int, int, int]
 
 WINDOW_WIDTH: int = 960
 WINDOW_HEIGHT: int = 760
+MIN_WIDTH: int = 640
+MIN_HEIGHT: int = 520
 HUD_HEIGHT: int = 56
 MARGIN: int = 16
-FONT_NAME: str = "Courier New"
+FONT_NAME: Optional[str] = "Press Start 2P"  # None = system default
 
 BACKGROUND: Color = (0, 0, 0, 255)
 WALL: Color = (33, 66, 255, 255)
