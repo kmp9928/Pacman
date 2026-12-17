@@ -1,4 +1,4 @@
 pydantic
-pygame
 flake8
 mypy
+keyboard

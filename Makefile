@@ -15,7 +15,7 @@ INCLUDE_FILES := \
 
 help:
 	@echo "Commands:"
-	@echo "make install			installs development dependencies: mypy, flake8, pydantic, pygame and pip(upgrade)"
+	@echo "make install			installs development dependencies: mypy, flake8, pydantic and pip(upgrade)"
 	@echo "make run				runs pacman.py with a config file (default: config.json)"
 	@echo "make build			builds the mazegen wheel and installs it in $(VENV)"
 	@echo "make debug			runs the main script in pdb"
