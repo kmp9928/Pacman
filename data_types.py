@@ -37,3 +37,8 @@ class PlayerMove(Enum):
     A = Direction.WEST
     S = Direction.SOUTH
     D = Direction.EAST
+
+
+class Visibility(Enum):
+    VISIBLE = 0
+    INVISIBLE = 1

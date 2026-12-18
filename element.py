@@ -1,4 +1,4 @@
-from data_types import Coordinate, Mode, PlayerMove
+from data_types import Coordinate, Mode, PlayerMove, Visibility
 from maze import Maze
 from typing import Dict, Optional
 
@@ -41,11 +41,13 @@ class Player(MovingElement):
 class Ghost(MovingElement):
     start: Coordinate
     points: int
+    visibility: Visibility
 
     def __init__(self, coordinate: Coordinate, points: int) -> None:
         super().__init__(coordinate)
         self.start = coordinate
         self.points = points
+        self.visibility = Visibility.VISIBLE
 
     def move(self, distances: Dict[Coordinate, int], mode: Mode) -> None:
         if distances:
