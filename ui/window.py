@@ -10,7 +10,7 @@ from typing import List, Optional, Protocol, Tuple
 import pyglet
 from pyglet.graphics import Batch
 
-from data_types import Coordinate
+from data_types import Direction
 from level import GameLevel
 from ui import theme
 from ui.controls import CHEAT_KEYS, DIRECTIONS, PAUSE_KEYS, Cheat
@@ -43,15 +43,23 @@ class GameSource(Protocol):
 
     level: GameLevel
     level_index: int
-    score: int
-    lives: int
     time_left: float
+
+    @property
+    def score(self) -> int:
+        """Current score."""
+        ...
+
+    @property
+    def lives(self) -> int:
+        """Remaining lives."""
+        ...
 
     def new_game(self) -> None:
         """Reset everything and build the first level."""
 
     def update(
-        self, dt: float, direction: Optional[Coordinate]
+        self, dt: float, direction: Optional[Direction]
     ) -> GameStatus:
         """Advance the game by `dt` seconds with the wanted direction."""
         ...
@@ -79,7 +87,7 @@ class GameWindow(pyglet.window.Window):  # type: ignore[misc, unused-ignore]
     game_batch: Batch
     maze_view: Optional[MazeView]
     hud: Hud
-    direction: Optional[Coordinate]
+    direction: Optional[Direction]
     highscores: List[Tuple[str, int]]
 
     def __init__(self, game: GameSource) -> None:

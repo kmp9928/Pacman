@@ -5,7 +5,7 @@ from typing import Dict, List, Tuple
 
 from pyglet.window import key
 
-from data_types import Coordinate
+from data_types import Direction
 
 
 class Cheat(Enum):
@@ -18,11 +18,11 @@ class Cheat(Enum):
     SPEED = "Fast pac-man (on/off)"
 
 
-DIRECTIONS: Dict[int, Coordinate] = {
-    key.UP: (0, -1), key.W: (0, -1),
-    key.DOWN: (0, 1), key.S: (0, 1),
-    key.LEFT: (-1, 0), key.A: (-1, 0),
-    key.RIGHT: (1, 0), key.D: (1, 0),
+DIRECTIONS: Dict[int, Direction] = {
+    key.UP: Direction.NORTH, key.W: Direction.NORTH,
+    key.DOWN: Direction.SOUTH, key.S: Direction.SOUTH,
+    key.LEFT: Direction.WEST, key.A: Direction.WEST,
+    key.RIGHT: Direction.EAST, key.D: Direction.EAST,
 }
 
 PAUSE_KEYS: Tuple[int, ...] = (key.P, key.ESCAPE)

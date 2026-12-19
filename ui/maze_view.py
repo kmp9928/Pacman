@@ -10,7 +10,7 @@ from typing import Dict, List, Optional, Tuple
 from pyglet import shapes
 from pyglet.graphics import Batch, Group
 
-from data_types import Coordinate, Mode
+from data_types import Coordinate, Mode, Visibility
 from level import GameLevel
 from maze import Grid
 from ui import theme
@@ -196,6 +196,13 @@ class GhostSprite:
             pupil.y = ey + math.sin(look) * size * 0.05
             pupil.visible = not edible
 
+    def set_visible(self, visible: bool) -> None:
+        """Hide an eaten ghost until it respawns."""
+        for shape in [self.head, self.skirt, *self.eyes]:
+            shape.visible = visible
+        for pupil in self.pupils:
+            pupil.visible = visible and pupil.visible
+
     def delete(self) -> None:
         """Remove the shapes from the batch."""
         for shape in [self.head, self.skirt, *self.eyes, *self.pupils]:
@@ -222,7 +229,7 @@ class MazeView:
         self.layout = Layout(area, level.maze.width, level.maze.height)
         self.batch = batch
         self.clock = 0.0
-        self.walls = self.build_walls(level.maze.get_maze_grid())
+        self.walls = self.build_walls(level.maze.maze_grid)
         self.logo = self.build_logo()
         self.pacgums = {}
         self.supers = []
@@ -313,7 +320,7 @@ class MazeView:
     def build_pacgums(self) -> None:
         """Create one dot per pacgum, bigger for super-pacgums."""
         cell = self.layout.cell
-        for pacgum in self.level.pacgums:
+        for pacgum in self.level.pacgums.values():
             x, y = self.layout.center(*pacgum.coordinate)
             if pacgum.superpacgum:
                 radius, color = cell * 0.28, theme.SUPER_PACGUM
@@ -330,7 +337,7 @@ class MazeView:
     def sync(self, dt: float) -> None:
         """Bring the drawing in line with the level state, then animate."""
         self.clock += dt
-        remaining = {pacgum.coordinate for pacgum in self.level.pacgums}
+        remaining = self.level.pacgums.keys()
         for coordinate in list(self.pacgums):
             if coordinate not in remaining:
                 dot = self.pacgums.pop(coordinate)
@@ -343,6 +350,7 @@ class MazeView:
         self.player.update(self.layout, self.level.player.coordinate, dt)
         for sprite, ghost in zip(self.ghosts, self.level.ghosts):
             sprite.update(self.layout, ghost.coordinate, self.level.mode, dt)
+            sprite.set_visible(ghost.visibility is Visibility.VISIBLE)
 
     def delete(self) -> None:
         """Remove every shape of this view from the batch."""
