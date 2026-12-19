@@ -1,5 +1,6 @@
-from data_types import Coordinate, Mode
+from data_types import Coordinate, Mode, PlayerMove, Visibility
 from maze import Maze
+from typing import Dict, Optional
 
 
 class MovingElement:
@@ -14,18 +15,48 @@ class MovingElement:
 
 class Player(MovingElement):
     lives: int
-    points: int
+    score: int
 
     def __init__(self, coordinate: Coordinate, lives: int) -> None:
         super().__init__(coordinate)
         self.lives = lives
-        self.points = 0
+        self.score = 0
+
+    def move(self, key: str, maze: Maze) -> None:
+        next_move: Optional[PlayerMove] = PlayerMove.__members__.get(key)
+
+        if (
+            next_move is not None and
+            maze.is_wall_open(self.coordinate, next_move.value.name)
+        ):
+            new_coordinate = maze.get_neighbor(
+                self.coordinate, next_move.value.value
+            )
+            self.change_coordinate(new_coordinate)
 
     def add_points(self, points: int) -> None:
-        self.points += points
+        self.score += points
 
 
 class Ghost(MovingElement):
+    start: Coordinate
+    points: int
+    visibility: Visibility
 
-    def move(self, maze: Maze, player_at: Coordinate, mode: Mode) -> None:
-        pass  # Move ghost to player or away from it depending on the mode, using the maze, player coord
+    def __init__(self, coordinate: Coordinate, points: int) -> None:
+        super().__init__(coordinate)
+        self.start = coordinate
+        self.points = points
+        self.visibility = Visibility.VISIBLE
+
+    def move(self, distances: Dict[Coordinate, int], mode: Mode) -> None:
+        if distances:
+            if mode is Mode.POWER:
+                new_coordinate = max(distances, key=lambda n: distances[n])
+            else:
+                new_coordinate = min(distances, key=lambda n: distances[n])
+
+            self.change_coordinate(new_coordinate)
+
+    def respawn(self) -> None:
+        self.change_coordinate(self.start)

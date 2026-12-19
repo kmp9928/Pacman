@@ -1,5 +1,6 @@
 from dataclasses import dataclass
-from data_types import Coordinate
+from data_types import Coordinate, Direction
+from errors import InvalidCoordinateError
 from itertools import product
 from mazegen import generate
 from typing import List, Tuple
@@ -54,23 +55,19 @@ class Maze:
 
         return zeroes + result
 
-    def get_maze_grid(self) -> Grid:
-        return self.maze_grid
-
     def get_middle(self) -> Coordinate:
         return (((self.width - 1) // 2, (self.height - 1) // 2))
 
     def get_corners(self) -> List[Coordinate]:
         return list(product((0, self.width - 1), (0, self.height - 1)))
 
-    def get_cell_at(self, position: Tuple[int, int]) -> Cell:
-        row, col = Maze.get_coordinate(position)
+    def get_cell_at(self, coordinate: Coordinate) -> Cell:
+        col, row = coordinate
 
-        return self.maze_grid[row][col]
+        if 0 <= col < self.width and 0 <= row < self.height:
+            return self.maze_grid[row][col]
 
-    @staticmethod
-    def get_coordinate(position: Tuple[int, int]) -> Coordinate:
-        return (position[1], position[0])
+        raise InvalidCoordinateError(coordinate)
 
     def is_logo(self, coordinate: Coordinate) -> bool:
         if (self.get_cell_at(coordinate).NORTH is False and
@@ -80,3 +77,20 @@ class Maze:
             return True
 
         return False
+
+    def is_wall_open(self, coordinate: Coordinate, wall: str) -> bool:
+        return getattr(self.get_cell_at(coordinate), wall)
+
+    @staticmethod
+    def get_neighbor(coordinate: Coordinate, offset: Tuple[int, int]
+                     ) -> Coordinate:
+        return (coordinate[0] + offset[0], coordinate[1] + offset[1])
+
+    def get_open_neighbors(self, current: Coordinate) -> List[Coordinate]:
+        result: List[Coordinate] = []
+
+        for direction in Direction:
+            if self.is_wall_open(current, direction.name):
+                result.append(Maze.get_neighbor(current, direction.value))
+
+        return result

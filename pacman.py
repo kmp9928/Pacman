@@ -3,9 +3,11 @@ from errors import (
     LaunchError,
     ArgumentCountError,
     FileTypeError,
-    ConfigFileError
+    ConfigFileError,
+    MazeError
 )
 from config_parser import ConfigParser
+from data_types import Status
 from element import Player
 from models import Parameters
 from level import GameLevel
@@ -34,9 +36,8 @@ class Pacman:
             if level != 0:
                 parameters.seed = random.randint(1, 100)  # First level with fixed seed, then randomly generated mazes
 
-            GameLevel(level, parameters, player).run()
-
-            if player.lives == 0:
+            status = GameLevel(level, parameters, player).run()
+            if status is not Status.WON:
                 break
 
         # ScoreTracker.enter_name()
@@ -45,5 +46,5 @@ class Pacman:
 if __name__ == "__main__":
     try:
         pacman = Pacman.run()
-    except (LaunchError, ConfigFileError) as e:
+    except (LaunchError, ConfigFileError, MazeError) as e:
         sys.exit(f"Error: {e}")

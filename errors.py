@@ -1,4 +1,5 @@
-from typing import Dict, Any
+from data_types import Coordinate
+from typing import Any, Dict
 
 
 class LaunchError(Exception):
@@ -50,3 +51,12 @@ class ModelValidationError(ConfigFileError):
 class ConfigFileCommentError(ConfigFileError):
     def __init__(self, delimiter: str):
         super().__init__(f"Missing closing {delimiter}.")
+
+
+class MazeError(Exception):
+    pass
+
+
+class InvalidCoordinateError(MazeError):
+    def __init__(self, coordinate: Coordinate):
+        super().__init__(f"Coordinate {coordinate} outside of maze limits.")
