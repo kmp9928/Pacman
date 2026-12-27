@@ -26,8 +26,9 @@ class Maze:
             self, size: Tuple[int, int], seed: int) -> None:
         self.width, self.height = size
         self.maze_grid = self.generate_maze(
-            generate(size, seed, False, None, [(0, 0), (1, 1)])  # Preset start/end since they're not relevant
+            generate(size, seed, False, None, [(0, 0), (1, 1)])
         )
+        # Preset start/end since they're not relevant
 
     def generate_maze(self, generator: generate) -> Grid:
         result: Grid = []
