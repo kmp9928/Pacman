@@ -5,7 +5,9 @@ from typing import List, Tuple, Self
 class Parameters(BaseModel):
     highscore_filename: str = Field(min_length=6, strict=True)
     level: List[StrictInt] = Field(min_length=10, max_length=256, strict=True)
-    width_height: List[Tuple[StrictInt, StrictInt]] = Field(min_length=10, strict=True)
+    width_height: List[Tuple[StrictInt, StrictInt]] = Field(
+        min_length=10, strict=True
+    )
     lives: int = Field(ge=1, default=3, strict=True)
     pacgum: int = Field(ge=1, strict=True)
     points_per_pacgum: int = Field(ge=1, strict=True)  # 10
@@ -36,8 +38,10 @@ class Parameters(BaseModel):
 
     @model_validator(mode='after')
     def check_points_1(self) -> Self:
-        if (self.points_per_pacgum > self.points_per_super_pacgum or
-            self.points_per_pacgum > self.points_per_ghost):
+        if (
+            self.points_per_pacgum > self.points_per_super_pacgum or
+            self.points_per_pacgum > self.points_per_ghost
+        ):
             raise ValueError('points_per_pacgum should be the lowest.')
         return self
 

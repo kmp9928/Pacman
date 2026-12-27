@@ -70,10 +70,12 @@ class Maze:
         raise InvalidCoordinateError(coordinate)
 
     def is_logo(self, coordinate: Coordinate) -> bool:
-        if (self.get_cell_at(coordinate).NORTH is False and
+        if (
+            self.get_cell_at(coordinate).NORTH is False and
             self.get_cell_at(coordinate).EAST is False and
             self.get_cell_at(coordinate).SOUTH is False and
-            self.get_cell_at(coordinate).WEST is False):
+            self.get_cell_at(coordinate).WEST is False
+        ):
             return True
 
         return False
