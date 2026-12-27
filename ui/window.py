@@ -10,10 +10,10 @@ from typing import List, Optional, Protocol, Tuple
 import pyglet
 from pyglet.graphics import Batch
 
-from data_types import Direction
+from data_types import Cheat, Direction, GameStatus
 from level import GameLevel
 from ui import theme
-from ui.controls import CHEAT_KEYS, DIRECTIONS, PAUSE_KEYS, Cheat
+from ui.controls import CHEAT_KEYS, DIRECTIONS, PAUSE_KEYS
 from ui.fonts import load_fonts
 from ui.hud import Hud
 from ui.maze_view import MazeView
@@ -28,14 +28,6 @@ from ui.screens import (
 )
 
 FPS: float = 60.0
-
-
-class GameStatus(Enum):
-    """Result of one game update."""
-
-    RUNNING = auto()
-    WON = auto()
-    LOST = auto()
 
 
 class GameSource(Protocol):
