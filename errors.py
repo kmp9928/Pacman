@@ -1,5 +1,5 @@
 from data_types import Coordinate
-from typing import Any, Dict
+from pydantic_core import ErrorDetails
 
 
 class LaunchError(Exception):
@@ -37,7 +37,7 @@ class ConfigFileSyntaxError(ConfigFileError):
 
 
 class ModelValidationError(ConfigFileError):
-    def __init__(self, details: Dict[str, Any]):
+    def __init__(self, details: ErrorDetails):
         message: str = details["msg"]
         if message.startswith("Value error, "):
             error = message.removeprefix("Value error, ")

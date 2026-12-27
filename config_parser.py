@@ -39,7 +39,7 @@ class ConfigParser:
         except FileNotFoundError:
             raise ConfigFileMissingError(file_name)
         except json.JSONDecodeError as e:
-            raise ConfigFileSyntaxError(e)
+            raise ConfigFileSyntaxError(str(e))
         except ValidationError as e:
             raise ModelValidationError(e.errors()[0])
 

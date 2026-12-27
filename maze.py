@@ -82,7 +82,7 @@ class Maze:
         return False
 
     def is_wall_open(self, coordinate: Coordinate, wall: str) -> bool:
-        return getattr(self.get_cell_at(coordinate), wall)
+        return bool(getattr(self.get_cell_at(coordinate), wall))
 
     @staticmethod
     def get_neighbor(coordinate: Coordinate, offset: Tuple[int, int]
