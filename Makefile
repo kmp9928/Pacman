@@ -6,8 +6,14 @@ DIST := dist
 PYTHON := $(VENV)/bin/python
 PIP := $(VENV)/bin/pip
 INCLUDE_FILES := \
+				bfs.py \
 				config_parser.py \
+				data_types.py \
+				element.py \
 				errors.py \
+				game.py \
+				level.py \
+				maze.py \
 				models.py \
 				pacman.py \
 				view_demo.py \
@@ -59,7 +65,7 @@ debug: $(VENV)
 	@$(PYTHON) -m pdb $(TO_RUN) $(CONFIG)
 
 
-lint:
+lint: $(VENV)
 	@$(PYTHON) -m flake8 $(INCLUDE_FILES)
 	@$(PYTHON) -m mypy \
 		--warn-return-any \
@@ -69,7 +75,7 @@ lint:
 		--check-untyped-defs $(INCLUDE_FILES)
 
 
-lint-strict:
+lint-strict: $(VENV)
 	@$(PYTHON) -m flake8 $(INCLUDE_FILES)
 	@$(PYTHON) -m mypy --strict $(INCLUDE_FILES)
 
