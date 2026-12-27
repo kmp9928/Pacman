@@ -2,4 +2,3 @@ pydantic
 pyglet
 flake8
 mypy
-keyboard
