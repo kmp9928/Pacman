@@ -35,7 +35,11 @@ class GameSource(Protocol):
 
     level: GameLevel
     level_index: int
-    time_left: float
+
+    @property
+    def time_left(self) -> float:
+        """Time left in the current level."""
+        ...
 
     @property
     def score(self) -> int:
