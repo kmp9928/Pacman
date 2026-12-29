@@ -10,9 +10,9 @@ from typing import Dict, List, Optional, Tuple
 from pyglet import shapes
 from pyglet.graphics import Batch, Group
 
-from data_types import Coordinate, Mode, Visibility
-from level import GameLevel
-from maze import Grid
+from logic.data_types import Coordinate, Mode, Visibility
+from logic.level import GameLevel
+from logic.maze import Grid
 from ui import theme
 
 type Point = Tuple[float, float]

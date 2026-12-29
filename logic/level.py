@@ -1,9 +1,16 @@
-from bfs import BFS
-from data_types import Cheat, Coordinate, Direction, Mode, Pacgum, Visibility
-from element import Player, Ghost
+from logic.bfs import BFS
+from logic.data_types import (
+    Cheat,
+    Coordinate,
+    Direction,
+    Mode,
+    Pacgum,
+    Visibility
+)
+from logic.element import Player, Ghost
 from enum import Enum
-from maze import Maze
-from models import Parameters
+from logic.maze import Maze
+from logic.models import Parameters
 from typing import Dict, List, Optional, Set
 import random
 

@@ -1,4 +1,4 @@
-from data_types import Coordinate
+from logic.data_types import Coordinate
 from pydantic_core import ErrorDetails
 
 

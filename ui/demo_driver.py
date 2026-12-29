@@ -7,14 +7,12 @@ Delete it once GameLevel exposes its own non-blocking update.
 """
 
 import random
-from typing import Dict, Optional, Set
+from typing import Optional, Set
 
-from data_types import Direction, Mode
-from element import Player
-from level import GameLevel, LevelStatus
-from models import Parameters
-from ui.controls import Cheat
-from ui.window import GameStatus
+from logic.data_types import Direction, Mode, Cheat, GameStatus
+from logic.element import Player
+from logic.level import GameLevel, LevelStatus
+from logic.models import Parameters
 
 PLAYER_STEP: float = 0.14  # seconds per cell
 GHOST_STEP: float = 0.25

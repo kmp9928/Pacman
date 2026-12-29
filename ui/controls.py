@@ -4,7 +4,7 @@ from typing import Dict, List, Tuple
 
 from pyglet.window import key
 
-from data_types import Cheat, Direction
+from logic.data_types import Cheat, Direction
 
 
 DIRECTIONS: Dict[int, Direction] = {

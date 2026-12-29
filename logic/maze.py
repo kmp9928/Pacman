@@ -1,6 +1,6 @@
 from dataclasses import dataclass
-from data_types import Coordinate, Direction
-from errors import InvalidCoordinateError
+from logic.data_types import Coordinate, Direction
+from logic.errors import InvalidCoordinateError
 from itertools import product
 from mazegen import generate
 from typing import List, Tuple

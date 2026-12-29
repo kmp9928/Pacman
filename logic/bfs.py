@@ -1,5 +1,6 @@
 from collections import deque
-from maze import Maze, Coordinate
+from logic.maze import Maze
+from logic.data_types import Coordinate
 from typing import Dict, Deque
 
 

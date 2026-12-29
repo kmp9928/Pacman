@@ -5,8 +5,8 @@ Usage: python view_demo.py config.json
 
 import sys
 
-from config_parser import ConfigParser
-from errors import ConfigFileError
+from logic.config_parser import ConfigParser
+from logic.errors import ConfigFileError
 from ui.demo_driver import DemoGame
 from ui.window import run
 

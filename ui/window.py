@@ -10,8 +10,8 @@ from typing import List, Optional, Protocol, Tuple
 import pyglet
 from pyglet.graphics import Batch
 
-from data_types import Cheat, Direction, GameStatus
-from level import GameLevel
+from logic.data_types import Cheat, Direction, GameStatus
+from logic.level import GameLevel
 from ui import theme
 from ui.controls import CHEAT_KEYS, DIRECTIONS, PAUSE_KEYS
 from ui.fonts import load_fonts

@@ -1,5 +1,5 @@
-from data_types import Coordinate, Direction, Mode, Visibility
-from maze import Maze
+from logic.data_types import Coordinate, Direction, Mode, Visibility
+from logic.maze import Maze
 from typing import Dict, Optional
 
 

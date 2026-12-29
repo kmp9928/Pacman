@@ -1,7 +1,7 @@
-from data_types import Cheat, Direction, GameStatus
-from element import Player
-from level import GameLevel, LevelStatus
-from models import Parameters
+from logic.data_types import Cheat, Direction, GameStatus
+from logic.element import Player
+from logic.level import GameLevel, LevelStatus
+from logic.models import Parameters
 from typing import Optional, Set
 import random
 

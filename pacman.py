@@ -1,13 +1,13 @@
-from config_parser import ConfigParser
-from errors import (
+from logic.config_parser import ConfigParser
+from logic.errors import (
     LaunchError,
     ArgumentCountError,
     FileTypeError,
     ConfigFileError,
     MazeError
 )
-from game import Game
-from models import Parameters
+from logic.game import Game
+from logic.models import Parameters
 from typing import List
 from ui.window import run
 import sys
