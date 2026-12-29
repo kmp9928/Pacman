@@ -1,18 +1,16 @@
-from typing import List
-from errors import (
+from logic.config_parser import ConfigParser
+from logic.errors import (
     LaunchError,
     ArgumentCountError,
     FileTypeError,
     ConfigFileError,
     MazeError
 )
-from config_parser import ConfigParser
-from data_types import Status
-from element import Player
-from models import Parameters
-from level import GameLevel
-import os
-import random
+from logic.game import Game
+from logic.highscores import HighScores
+from logic.models import Parameters
+from typing import List
+from ui.window import run
 import sys
 
 
@@ -31,16 +29,8 @@ class Pacman:
     def run() -> None:
         config_file: str = Pacman.get_file()
         parameters: Parameters = ConfigParser.load(config_file)
-        player: Player = Player((0, 0), parameters.lives)
-        for level in range(len(parameters.level)):
-            if level != 0:
-                parameters.seed = random.randint(1, 100)  # First level with fixed seed, then randomly generated mazes
-
-            status = GameLevel(level, parameters, player).run()
-            if status is not Status.WON:
-                break
-
-        # ScoreTracker.enter_name()
+        high_scores: HighScores = HighScores(parameters.highscore_filename)
+        run(Game(parameters, high_scores))
 
 
 if __name__ == "__main__":

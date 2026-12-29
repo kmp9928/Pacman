@@ -14,7 +14,7 @@ from pyglet.graphics import Batch, Group
 from pyglet.text import Label
 from pyglet.window import key
 
-from models import Parameters
+from logic.models import Parameters
 from ui import theme
 from ui.controls import cheat_help
 

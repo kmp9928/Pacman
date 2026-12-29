@@ -1,21 +1,10 @@
 """Every key binding in one place, shared by the window and the help."""
 
-from enum import Enum
 from typing import Dict, List, Tuple
 
 from pyglet.window import key
 
-from data_types import Direction
-
-
-class Cheat(Enum):
-    """Cheats for the peer review; the value is shown in the help."""
-
-    INVINCIBLE = "Invincible (on/off)"
-    SKIP_LEVEL = "Skip level"
-    FREEZE_GHOSTS = "Freeze ghosts (on/off)"
-    EXTRA_LIFE = "Extra life"
-    SPEED = "Fast pac-man (on/off)"
+from logic.data_types import Cheat, Direction
 
 
 DIRECTIONS: Dict[int, Direction] = {

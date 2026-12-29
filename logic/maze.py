@@ -1,6 +1,6 @@
 from dataclasses import dataclass
-from data_types import Coordinate, Direction
-from errors import InvalidCoordinateError
+from logic.data_types import Coordinate, Direction
+from logic.errors import InvalidCoordinateError
 from itertools import product
 from mazegen import generate
 from typing import List, Tuple
@@ -26,8 +26,9 @@ class Maze:
             self, size: Tuple[int, int], seed: int) -> None:
         self.width, self.height = size
         self.maze_grid = self.generate_maze(
-            generate(size, seed, False, None, [(0, 0), (1, 1)])  # Preset start/end since they're not relevant
+            generate(size, seed, False, None, [(0, 0), (1, 1)])
         )
+        # Preset start/end since they're not relevant
 
     def generate_maze(self, generator: generate) -> Grid:
         result: Grid = []
@@ -70,16 +71,18 @@ class Maze:
         raise InvalidCoordinateError(coordinate)
 
     def is_logo(self, coordinate: Coordinate) -> bool:
-        if (self.get_cell_at(coordinate).NORTH is False and
+        if (
+            self.get_cell_at(coordinate).NORTH is False and
             self.get_cell_at(coordinate).EAST is False and
             self.get_cell_at(coordinate).SOUTH is False and
-            self.get_cell_at(coordinate).WEST is False):
+            self.get_cell_at(coordinate).WEST is False
+        ):
             return True
 
         return False
 
     def is_wall_open(self, coordinate: Coordinate, wall: str) -> bool:
-        return getattr(self.get_cell_at(coordinate), wall)
+        return bool(getattr(self.get_cell_at(coordinate), wall))
 
     @staticmethod
     def get_neighbor(coordinate: Coordinate, offset: Tuple[int, int]

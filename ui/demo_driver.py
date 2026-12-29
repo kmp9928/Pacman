@@ -7,22 +7,20 @@ Delete it once GameLevel exposes its own non-blocking update.
 """
 
 import random
-from typing import Dict, Optional, Set
+from typing import Optional, Set
 
-from data_types import Direction, Mode, PlayerMove, Status
-from element import Player
-from level import GameLevel
-from models import Parameters
-from ui.controls import Cheat
-from ui.window import GameStatus
+from logic.data_types import Direction, Mode, Cheat, GameStatus
+from logic.element import Player
+from logic.level import GameLevel, LevelStatus
+from logic.models import Parameters
 
 PLAYER_STEP: float = 0.14  # seconds per cell
 GHOST_STEP: float = 0.25
 POWER_TIME: float = 10.0  # same value as GameLevel.run()
 
-KEY_FOR: Dict[Direction, str] = {
-    move.value: move.name for move in PlayerMove
-}
+# KEY_FOR: Dict[Direction, str] = {
+#     move.value: move.name for move in PlayerMove
+# }
 
 
 class DemoGame:
@@ -67,7 +65,7 @@ class DemoGame:
         if index > 0:
             self.params.seed = random.randint(1, 100)
         self.level_index = index
-        self.level = GameLevel(index, self.params, self.player)
+        self.level = GameLevel(index, self.params, self.player, self.cheats)
         self.time_left = float(self.params.level_max_time)
         self.player_timer = self.ghost_timer = self.power_left = 0.0
 
@@ -83,13 +81,13 @@ class DemoGame:
         self.player_timer += dt
         if direction is not None and self.player_timer >= PLAYER_STEP / speed:
             self.player_timer = 0.0
-            self.player.move(KEY_FOR[direction], self.level.maze)
+            self.player.move(direction, self.level.maze)
             self.collide()
         self.ghost_timer += dt
         frozen = Cheat.FREEZE_GHOSTS in self.cheats
         if self.ghost_timer >= GHOST_STEP and not frozen:
             self.ghost_timer = 0.0
-            if self.level.status is Status.PLAYING:
+            if self.level.status is LevelStatus.PLAYING:
                 self.level.move_ghosts()
                 self.collide()
         return self.read_status()
@@ -108,10 +106,10 @@ class DemoGame:
         self.level.resolve_collisions()
         if self.count_supers() < supers:  # a new super-pacgum: full timer
             self.power_left = POWER_TIME
-        if (self.level.status is Status.LIFE_LOST
+        if (self.level.status is LevelStatus.LIFE_LOST
                 and Cheat.INVINCIBLE in self.cheats):
             self.player.lives += 1
-            self.level.status = Status.PLAYING
+            self.level.status = LevelStatus.PLAYING
 
     def count_supers(self) -> int:
         """Number of super-pacgums still in the level."""
@@ -120,12 +118,12 @@ class DemoGame:
     def read_status(self) -> GameStatus:
         """Turn the level status into a game status."""
         status = self.level.status
-        if status is Status.LIFE_LOST:
+        if status is LevelStatus.LIFE_LOST:
             if self.player.lives <= 0:
                 return GameStatus.LOST
             self.level.respawn()
             self.power_left = 0.0
-        elif status is Status.WON:
+        elif status is LevelStatus.WON:
             if self.level_index + 1 >= len(self.params.level):
                 return GameStatus.WON
             self.load_level(self.level_index + 1)
@@ -134,7 +132,7 @@ class DemoGame:
     def cheat(self, cheat: Cheat) -> None:
         """Toggle on/off cheats, or apply one-shot ones."""
         if cheat is Cheat.SKIP_LEVEL:
-            self.level.status = Status.WON
+            self.level.status = LevelStatus.WON
         elif cheat is Cheat.EXTRA_LIFE:
             self.player.lives += 1
         elif cheat in self.cheats:

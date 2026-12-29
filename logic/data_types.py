@@ -1,4 +1,4 @@
-from enum import Enum
+from enum import Enum, auto
 from dataclasses import dataclass
 from typing import Tuple
 
@@ -18,11 +18,12 @@ class Mode(Enum):
     POWER = 1  # player can eat ghosts
 
 
-class Status(Enum):
-    LIFE_LOST = -1
-    PLAYING = 0
-    WON = 1
-    TIME_UP = 2
+class GameStatus(Enum):
+    """Result of one game update."""
+
+    RUNNING = auto()
+    WON = auto()
+    LOST = auto()
 
 
 class Direction(Enum):
@@ -32,13 +33,16 @@ class Direction(Enum):
     WEST = (-1, 0)
 
 
-class PlayerMove(Enum):
-    W = Direction.NORTH
-    A = Direction.WEST
-    S = Direction.SOUTH
-    D = Direction.EAST
-
-
 class Visibility(Enum):
     VISIBLE = 0
     INVISIBLE = 1
+
+
+class Cheat(Enum):
+    """Cheats for the peer review; the value is shown in the help."""
+
+    INVINCIBLE = "Invincible (on/off)"
+    SKIP_LEVEL = "Skip level"
+    FREEZE_GHOSTS = "Freeze ghosts (on/off)"
+    EXTRA_LIFE = "Extra life"
+    SPEED = "Fast pac-man (on/off)"

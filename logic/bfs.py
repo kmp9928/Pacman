@@ -1,6 +1,6 @@
 from collections import deque
-from data_types import Direction
-from maze import Maze, Coordinate
+from logic.maze import Maze
+from logic.data_types import Coordinate
 from typing import Dict, Deque
 
 

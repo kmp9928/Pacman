@@ -5,15 +5,16 @@ to advance once per frame and then draws whatever state it exposes.
 """
 
 from enum import Enum, auto
-from typing import List, Optional, Protocol, Tuple
+from typing import Optional, Protocol  # List, Tuple
 
 import pyglet
 from pyglet.graphics import Batch
 
-from data_types import Direction
-from level import GameLevel
+from logic.data_types import Cheat, Direction, GameStatus
+from logic.highscores import HighScores
+from logic.level import GameLevel
 from ui import theme
-from ui.controls import CHEAT_KEYS, DIRECTIONS, PAUSE_KEYS, Cheat
+from ui.controls import CHEAT_KEYS, DIRECTIONS, PAUSE_KEYS
 from ui.fonts import load_fonts
 from ui.hud import Hud
 from ui.maze_view import MazeView
@@ -30,20 +31,17 @@ from ui.screens import (
 FPS: float = 60.0
 
 
-class GameStatus(Enum):
-    """Result of one game update."""
-
-    RUNNING = auto()
-    WON = auto()
-    LOST = auto()
-
-
 class GameSource(Protocol):
     """What the window needs from the game logic."""
 
     level: GameLevel
     level_index: int
-    time_left: float
+    highscores: HighScores  # NEW - KIM!!!!!!!
+
+    @property
+    def time_left(self) -> float:
+        """Time left in the current level."""
+        ...
 
     @property
     def score(self) -> int:
@@ -88,7 +86,7 @@ class GameWindow(pyglet.window.Window):  # type: ignore[misc, unused-ignore]
     maze_view: Optional[MazeView]
     hud: Hud
     direction: Optional[Direction]
-    highscores: List[Tuple[str, int]]
+    # highscores: List[Tuple[str, int]]
 
     def __init__(self, game: GameSource) -> None:
         """Open the window on the main menu."""
@@ -105,7 +103,7 @@ class GameWindow(pyglet.window.Window):  # type: ignore[misc, unused-ignore]
         self.maze_view = None
         self.hud = Hud(self.width, self.height, self.game_batch)
         self.direction = None
-        self.highscores = []  # in memory until the highscore module exists
+        # self.highscores = []  # in memory until the highscore module exists
         self.active = None
         self.show_menu()
         pyglet.clock.schedule_interval(self.tick, 1 / FPS)
@@ -150,7 +148,8 @@ class GameWindow(pyglet.window.Window):  # type: ignore[misc, unused-ignore]
         elif action is Action.HIGHSCORES:
             self.state = State.INFO
             self.active = highscores_screen(
-                self.width, self.height, self.highscores
+                self.width, self.height, self.game.highscores.scores
+                # self.width, self.height, self.highscores
             )
         elif action is Action.INSTRUCTIONS:
             self.state = State.INFO
@@ -164,11 +163,14 @@ class GameWindow(pyglet.window.Window):  # type: ignore[misc, unused-ignore]
             self.active = None
         elif action is Action.SUBMIT_NAME:
             if isinstance(self.active, NameEntryScreen):
-                self.highscores.append(
+                self.game.highscores.add(
                     (self.active.name.strip(), self.game.score)
                 )
-                self.highscores.sort(key=lambda entry: -entry[1])
-                del self.highscores[10:]
+                # self.highscores.append(
+                #     (self.active.name.strip(), self.game.score)
+                # )
+                # self.highscores.sort(key=lambda entry: -entry[1])
+                # del self.highscores[10:]
             self.show_menu()
         elif action in (Action.MAIN_MENU, Action.BACK):
             self.show_menu()

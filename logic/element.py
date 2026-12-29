@@ -1,6 +1,9 @@
-from data_types import Coordinate, Mode, PlayerMove, Visibility
-from maze import Maze
+from logic.data_types import Coordinate, Direction, Mode, Visibility
+from logic.maze import Maze
 from typing import Dict, Optional
+
+
+RESPAWN_TIME: float = 5.0
 
 
 class MovingElement:
@@ -22,17 +25,12 @@ class Player(MovingElement):
         self.lives = lives
         self.score = 0
 
-    def move(self, key: str, maze: Maze) -> None:
-        next_move: Optional[PlayerMove] = PlayerMove.__members__.get(key)
-
-        if (
-            next_move is not None and
-            maze.is_wall_open(self.coordinate, next_move.value.name)
-        ):
-            new_coordinate = maze.get_neighbor(
-                self.coordinate, next_move.value.value
-            )
-            self.change_coordinate(new_coordinate)
+    def move(self, direction: Optional[Direction], maze: Maze) -> None:
+        if direction is not None:
+            if maze.is_wall_open(self.coordinate, direction.name):
+                self.change_coordinate(
+                    maze.get_neighbor(self.coordinate, direction.value)
+                )
 
     def add_points(self, points: int) -> None:
         self.score += points
@@ -42,12 +40,14 @@ class Ghost(MovingElement):
     start: Coordinate
     points: int
     visibility: Visibility
+    respawn_time: float
 
     def __init__(self, coordinate: Coordinate, points: int) -> None:
         super().__init__(coordinate)
         self.start = coordinate
         self.points = points
         self.visibility = Visibility.VISIBLE
+        self.respawn_time = RESPAWN_TIME
 
     def move(self, distances: Dict[Coordinate, int], mode: Mode) -> None:
         if distances:
@@ -57,6 +57,10 @@ class Ghost(MovingElement):
                 new_coordinate = min(distances, key=lambda n: distances[n])
 
             self.change_coordinate(new_coordinate)
+
+    def set_visibility(self, new_visibility: Visibility) -> None:
+        self.visibility = new_visibility
+        self.respawn_time = RESPAWN_TIME
 
     def respawn(self) -> None:
         self.change_coordinate(self.start)

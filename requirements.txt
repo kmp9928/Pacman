@@ -2,4 +2,4 @@ pydantic
 pyglet
 flake8
 mypy
-keyboard
+./intra-uuid-46adacc2-8e26-4006-aac6-f9f14664f4c4-7790147-biversen-main.zip
