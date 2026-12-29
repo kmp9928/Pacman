@@ -32,9 +32,8 @@ class Parameters(BaseModel):
     def check_width_height(self) -> Self:
         for width_height in self.width_height:
             width, height = width_height
-            if width < 1 or width > 100 or height < 1 or height > 100:
-                # min as per mazegen, CHECK MAX
-                raise ValueError('width_height must be >= 1 and <= 100.')
+            if width < 14 or width > 50 or height < 14 or height > 50:
+                raise ValueError('width_height must be >= 14 and <= 50.')
         return self
 
     @model_validator(mode='after')
