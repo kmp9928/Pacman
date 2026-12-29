@@ -61,14 +61,12 @@ class GameLevel:
     def init_player(self) -> None:
         self.player.change_coordinate(self.maze.get_middle())
 
-    # mazegen min size for logo 14x14, corner can never be logo
     def init_ghosts(self) -> List[Ghost]:
         return [
             Ghost(corner, self.params.points_per_ghost)
             for corner in self.corners
         ]
 
-    # mazegen min size for logo 14x14, corner can never be logo
     def init_pacgums(self) -> Dict[Coordinate, Pacgum]:
         result: Dict[Coordinate, Pacgum] = {
             corner: Pacgum(corner, True, self.params.points_per_super_pacgum)

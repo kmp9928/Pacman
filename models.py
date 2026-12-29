@@ -10,9 +10,9 @@ class Parameters(BaseModel):
     )
     lives: int = Field(ge=1, default=3, strict=True)
     pacgum: int = Field(ge=1, strict=True)
-    points_per_pacgum: int = Field(ge=1, strict=True)  # 10
-    points_per_super_pacgum: int = Field(ge=1, strict=True)  # 50
-    points_per_ghost: int = Field(ge=1, strict=True)  # 200
+    points_per_pacgum: int = Field(ge=1, strict=True)
+    points_per_super_pacgum: int = Field(ge=1, strict=True)
+    points_per_ghost: int = Field(ge=1, strict=True)
     seed: int = Field(ge=0, default=42, strict=True)
     level_max_time: int = Field(ge=90, le=120, strict=True)
 
