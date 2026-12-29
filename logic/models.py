@@ -1,9 +1,10 @@
-from pydantic import BaseModel, Field, model_validator, StrictInt
+from pydantic import BaseModel, Field, model_validator, StrictInt, RootModel
 from typing import List, Tuple, Self
+import re
 
 
 class Parameters(BaseModel):
-    highscore_filename: str = Field(min_length=6, strict=True)
+    highscore_filename: str = Field(min_length=6, max_length=20, strict=True)
     level: List[StrictInt] = Field(min_length=10, max_length=256, strict=True)
     width_height: List[Tuple[StrictInt, StrictInt]] = Field(
         min_length=10, strict=True
@@ -18,8 +19,8 @@ class Parameters(BaseModel):
 
     @model_validator(mode='after')
     def check_highscore_filename(self) -> Self:
-        if self.highscore_filename.endswith(".json") is False:
-            raise ValueError('highscore_filename must be a json file.')
+        if not re.match(r"^[A-Za-z0-9_-]+\.json$", self.highscore_filename):
+            raise ValueError('Enter a valid highscore_filename (json).')
         return self
 
     @model_validator(mode='after')
@@ -50,3 +51,7 @@ class Parameters(BaseModel):
         if self.points_per_super_pacgum > self.points_per_ghost:
             raise ValueError('points_per_ghost should be the highest.')
         return self
+
+
+class HighScoresData(RootModel[List[Tuple[str, StrictInt]]]):
+    pass

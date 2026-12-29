@@ -7,6 +7,7 @@ from logic.errors import (
     MazeError
 )
 from logic.game import Game
+from logic.highscores import HighScores
 from logic.models import Parameters
 from typing import List
 from ui.window import run
@@ -28,7 +29,8 @@ class Pacman:
     def run() -> None:
         config_file: str = Pacman.get_file()
         parameters: Parameters = ConfigParser.load(config_file)
-        run(Game(parameters))
+        high_scores: HighScores = HighScores(parameters.highscore_filename)
+        run(Game(parameters, high_scores))
 
 
 if __name__ == "__main__":

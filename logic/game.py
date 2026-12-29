@@ -1,5 +1,6 @@
 from logic.data_types import Cheat, Direction, GameStatus
 from logic.element import Player
+from logic.highscores import HighScores
 from logic.level import GameLevel, LevelStatus
 from logic.models import Parameters
 from typing import Optional, Set
@@ -11,15 +12,17 @@ class Game:
 
     params: Parameters
     first_seed: int
+    highscores: HighScores
     player: Player
     cheats: Set[Cheat]
     level_index: int
     level: GameLevel
 
-    def __init__(self, params: Parameters) -> None:
+    def __init__(self, params: Parameters, high_scores: HighScores) -> None:
         """Keep the config and prepare the first game."""
         self.params = params
         self.first_seed = params.seed
+        self.highscores = high_scores
         self.new_game()
 
     @property
