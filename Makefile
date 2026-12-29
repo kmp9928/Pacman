@@ -1,32 +1,22 @@
 TO_RUN := pacman.py
 CONFIG ?= config.json
 VENV := .venv
-MAZEGEN_ZIP := intra-uuid-46adacc2-8e26-4006-aac6-f9f14664f4c4-7790147-biversen-main.zip
-DIST := dist
 PYTHON := $(VENV)/bin/python
 PIP := $(VENV)/bin/pip
 INCLUDE_FILES := \
-				bfs.py \
-				config_parser.py \
-				data_types.py \
-				element.py \
-				errors.py \
-				game.py \
-				level.py \
-				maze.py \
-				models.py \
 				pacman.py \
 				view_demo.py \
+				logic \
 				ui
 
-.PHONY: help install run view lint lint-strict clean debug build
+.PHONY: help install run view lint lint-strict clean debug
 
 help:
 	@echo "Commands:"
-	@echo "make install			installs development dependencies: mypy, flake8, pydantic, pyglet and pip(upgrade)"
+	@echo "make install			installs development dependencies: mypy, flake8, mazegen, pydantic, pyglet and pip(upgrade)"
 	@echo "make run				runs pacman.py with a config file (default: config.json)"
 	@echo "make view			opens the window with the temporary demo logic"
-	@echo "make build			builds the mazegen wheel and installs it in $(VENV)"
+# 	@echo "make build			builds the mazegen wheel and installs it in $(VENV)"
 	@echo "make debug			runs the main script in pdb"
 	@echo "make lint			runs flake8 and mypy tests"
 	@echo "make lint-strict		runs flake8 and mypy --strict"
@@ -55,10 +45,10 @@ view: $(VENV)
 	@$(PYTHON) view_demo.py $(CONFIG)
 
 
-build: $(VENV)
-	@$(PIP) wheel --no-deps --wheel-dir $(DIST) $(MAZEGEN_ZIP)
-	@$(PIP) install --force-reinstall $(DIST)/mazegen-*.whl
-	@echo "mazegen built and installed"
+# build: $(VENV)
+# 	@$(PIP) wheel --no-deps --wheel-dir $(DIST) $(MAZEGEN_ZIP)
+# 	@$(PIP) install --force-reinstall $(DIST)/mazegen-*.whl
+# 	@echo "mazegen built and installed"
 
 
 debug: $(VENV)
@@ -81,5 +71,5 @@ lint-strict: $(VENV)
 
 
 clean:
-	@rm -rf __pycache__ ui/__pycache__ .mypy_cache $(DIST)
+	@rm -rf __pycache__ logic/__pycache__ ui/__pycache__ .mypy_cache
 	@echo "Cleaned build artifacts and cache files"
