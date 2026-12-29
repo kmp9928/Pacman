@@ -5,7 +5,7 @@ to advance once per frame and then draws whatever state it exposes.
 """
 
 from enum import Enum, auto
-from typing import Optional, Protocol  #List, Tuple
+from typing import Optional, Protocol  # List, Tuple
 
 import pyglet
 from pyglet.graphics import Batch

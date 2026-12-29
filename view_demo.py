@@ -7,6 +7,7 @@ import sys
 
 from logic.config_parser import ConfigParser
 from logic.errors import ConfigFileError
+from logic.highscores import HighScores
 from ui.demo_driver import DemoGame
 from ui.window import run
 
@@ -17,9 +18,10 @@ def main() -> None:
         sys.exit("Usage: python view_demo.py config.json")
     try:
         params = ConfigParser.load(sys.argv[1])
+        high_scores: HighScores = HighScores(params.highscore_filename)
     except ConfigFileError as error:
         sys.exit(f"Error: {error}")
-    run(DemoGame(params))
+    run(DemoGame(params, high_scores))
 
 
 if __name__ == "__main__":
